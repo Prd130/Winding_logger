@@ -33,7 +33,7 @@ android.api = 35
 android.minapi = 24
 android.archs = arm64-v8a, armeabi-v7a
 android.accept_sdk_license = True
-
+android.skip_update = True
 # Play Store wants an .aab bundle for release; debug builds give an .apk for your phone.
 android.release_artifact = aab
 android.debug_artifact = apk
