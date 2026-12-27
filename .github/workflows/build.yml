@@ -1,0 +1,64 @@
+# GitHub builds the Android app (.apk) for you on its own computers.
+# Put this file in your GitHub project at:   .github/workflows/build.yml
+# It runs every time you upload changed files, or when you press "Run workflow".
+
+name: Build Android APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+
+    steps:
+      - name: Get the app files
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Linux build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool \
+            pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev \
+            automake build-essential
+
+      - name: Install Buildozer
+        run: pip install --upgrade buildozer cython setuptools
+
+      # Re-use the Android SDK/NDK download from the last build (makes later builds faster)
+      - name: Cache Android tools
+        uses: actions/cache@v4
+        with:
+          path: ~/.buildozer
+          key: buildozer-tools-${{ hashFiles('buildozer.spec') }}
+
+      # Always sign with YOUR fixed key, so a new APK can update the old one
+      # without uninstalling (uninstalling would delete all reports).
+      - name: Use the fixed signing key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          mkdir -p ~/.android
+          if [ -n "$SIGNING_KEY" ]; then
+            echo "$SIGNING_KEY" | base64 -d > ~/.android/debug.keystore
+            echo "Using your fixed signing key."
+          else
+            echo "::warning::SIGNING_KEY secret not found. This APK uses a random key and cannot update an app installed from another build."
+          fi
+
+      - name: Build the APK (first time takes 30-40 minutes)
+        run: yes | buildozer -v android debug
+
+      - name: Make the APK downloadable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Winding-Logger-APK
+          path: bin/*.apk
+          if-no-files-found: error
