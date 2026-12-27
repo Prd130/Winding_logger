@@ -27,9 +27,10 @@ fullscreen = 0
 # No special permissions: the database lives in the app's own private folder.
 android.permissions =
 
-# API 35 is the safest choice for building with today's Buildozer.
-# Before uploading to Google Play, change this to 36 (Play requires Android 16 / API 36).
-android.api = 35
+# API 34 matches the pinned, well-tested toolchain below (fine for your own phones).
+# Before uploading to Google Play, this must become 36 with a newer toolchain.
+android.api = 34
+android.ndk = 25b
 android.minapi = 24
 android.archs = arm64-v8a, armeabi-v7a
 android.accept_sdk_license = True
@@ -37,6 +38,10 @@ android.skip_update = True
 # Play Store wants an .aab bundle for release; debug builds give an .apk for your phone.
 android.release_artifact = aab
 android.debug_artifact = apk
+
+# Pin python-for-android to a well-tested release (the newest one builds
+# Python 3.14, which currently fails with this setup).
+p4a.branch = v2024.01.21
 
 [buildozer]
 log_level = 2
